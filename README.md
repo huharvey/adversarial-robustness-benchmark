@@ -49,6 +49,10 @@ python -m venv .venv
 - [干净准确率](results/tables/clean_baseline.csv)以筛选前的 500 张候选图为分母。[逐图预测](results/tables/clean_predictions.csv)保留了两模型预测及入选标记。
 - 抽样规则、模型参数和运行版本见[实验协议](docs/protocol.md)与[运行记录](docs/experiment_log.md)。
 
+## 阶段 2 · 云端白盒预实验
+
+ResNet-50 和 ViT-Base/16 在同一批 10 张调试图上完成四种方法、六个扰动档的预实验，共 48 组。汇总包含攻击成功率、实测扰动和预算检查。正式架构对比待在冻结样本上完成。 [汇总 CSV](results/tables/whitebox_preliminary.csv) · [对比曲线](results/figures/whitebox_preliminary_asr.png) · [预实验口径](docs/experiment_log.md#2026-12-10--阶段-2-云端白盒预实验)
+
 ## 实验入口
 
 | 模块 | 阶段 |
