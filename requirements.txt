@@ -1,10 +1,13 @@
+# -*- coding: utf-8 -*-
 # 骨架与配置检查
 PyYAML
 
 # 模型、数据与绘图
 torch
 torchvision
-timm
+timm==1.0.32
+huggingface_hub
 Pillow
 numpy
 matplotlib
+pyarrow

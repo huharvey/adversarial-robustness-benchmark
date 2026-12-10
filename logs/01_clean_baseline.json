@@ -1,0 +1,81 @@
+{
+  "timestamp_utc": "2026-12-10T08:50:22+00:00",
+  "config": "default.yaml",
+  "config_sha256": "683ee540c0c51f216b0a6bc7cfc8fdef24242892cd31863bb6b6ae51f99bfec5",
+  "dataset": "imagenet-validation-subset",
+  "candidate_index": "data/candidate_index.csv",
+  "candidate_index_sha256": "5158a13c0f1934086b4ea7debb38fd7c89fb574f383bbec169c0f43f2fafb6e6",
+  "candidate_count": 500,
+  "common_correct_count": 379,
+  "test_index": "data/test_index.csv",
+  "test_index_sha256": "451a9ad09ae9d684bb21265d7a8d643d06081c8979a87f6fe1c3dc6aea92291f",
+  "test_count": 200,
+  "slow_attack_index": "data/slow_attack_index.csv",
+  "slow_attack_index_sha256": "f07efd73f7108479d3577445740091d7598ca57bbb0ddb45251211a5606d086e",
+  "slow_attack_count": 50,
+  "seed": 42,
+  "models": {
+    "cnn": {
+      "name": "resnet50.a1_in1k",
+      "revision": "767268603ca0cb0bfe326fa87277f19c419566ef",
+      "sha256": "773525d5821de224f8f30c33377b7a795d7863e08522698200d3217d3f2a41bb",
+      "preprocessing": {
+        "input_size": [
+          3,
+          224,
+          224
+        ],
+        "interpolation": "bicubic",
+        "mean": [
+          0.485,
+          0.456,
+          0.406
+        ],
+        "std": [
+          0.229,
+          0.224,
+          0.225
+        ],
+        "crop_pct": 0.95,
+        "crop_mode": "center"
+      }
+    },
+    "transformer": {
+      "name": "vit_base_patch16_224.augreg_in1k",
+      "revision": "458542882691a06a8b667c6fb5fe5c9573093a81",
+      "sha256": "678a1ce471be7da9822fe2508497a5bcf6da4c6802053151b232ba88a42c21a2",
+      "preprocessing": {
+        "input_size": [
+          3,
+          224,
+          224
+        ],
+        "interpolation": "bicubic",
+        "mean": [
+          0.5,
+          0.5,
+          0.5
+        ],
+        "std": [
+          0.5,
+          0.5,
+          0.5
+        ],
+        "crop_pct": 0.9,
+        "crop_mode": "center"
+      }
+    }
+  },
+  "environment": {
+    "os": "Windows-11-10.0.26100-SP0",
+    "python": "3.12.7",
+    "torch": "2.6.0+cpu",
+    "torchvision": "0.21.0+cpu",
+    "timm": "1.0.32",
+    "pillow": "13.0.0",
+    "device": "cpu",
+    "cuda": null,
+    "batch_size": 16,
+    "cpu_threads": 8
+  }
+}

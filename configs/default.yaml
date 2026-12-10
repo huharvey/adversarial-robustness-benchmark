@@ -2,13 +2,21 @@ seed: 42
 image_size: 224
 
 models:
-  cnn: resnet50
-  transformer: vit_base_patch16_224
   weights: imagenet-1k
+  weights_dir: data/weights
+  cnn:
+    name: resnet50.a1_in1k
+    revision: '767268603ca0cb0bfe326fa87277f19c419566ef'
+    sha256: '773525d5821de224f8f30c33377b7a795d7863e08522698200d3217d3f2a41bb'
+  transformer:
+    name: vit_base_patch16_224.augreg_in1k
+    revision: '458542882691a06a8b667c6fb5fe5c9573093a81'
+    sha256: '678a1ce471be7da9822fe2508497a5bcf6da4c6802053151b232ba88a42c21a2'
 
 data:
   dataset: imagenet-validation-subset
   image_dir: data/images
+  candidate_index: data/candidate_index.csv
   test_index: data/test_index.csv
   slow_attack_index: data/slow_attack_index.csv
   test_size: 200

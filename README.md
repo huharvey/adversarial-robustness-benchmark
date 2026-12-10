@@ -15,7 +15,7 @@
 | `tests/` | 配置和公共函数的正确性测试 |
 | `docs/` | 实验协议、任务清单、实验记录、成员贡献与隔离环境 |
 
-## 运行骨架
+## 运行配置检查
 
 在仓库根目录执行。配置检查只需 PyYAML。
 
@@ -26,13 +26,24 @@ python -m venv .venv
 & .\.venv\Scripts\python.exe -m unittest discover -s tests
 ```
 
-目前七个入口支持 `--help` 和 `--check`。配置检查会读取 YAML 并确认数据与输出目录存在。用 `--config` 可指定其他 YAML 文件，配置内的相对路径以仓库根目录为基准。
+七个入口都支持 `--help` 和 `--check`。配置检查读取 YAML 并确认数据与输出目录存在。用 `--config` 可指定其他 YAML 文件，配置内的相对路径以仓库根目录为基准。
 
-进入模型与数据实现阶段时，在选定 CPU 或 CUDA 环境后安装完整依赖。
+## 阶段 1 · 干净基线与冻结索引
+
+以下命令复现本地 Windows CPU 运行。已有兼容的 CUDA 环境时，用对应的 PyTorch 安装命令，并将最后一条的设备改为 `cuda`。
 
 ```powershell
+& .\.venv\Scripts\python.exe -m pip install torch==2.6.0 torchvision==0.21.0 --index-url https://download.pytorch.org/whl/cpu
 & .\.venv\Scripts\python.exe -m pip install -r requirements.txt
+& .\.venv\Scripts\python.exe -m experiments.prepare_imagenet
+& .\.venv\Scripts\python.exe -m experiments.01_clean_baseline --device cpu
 ```
+
+准备脚本使用 [timm/mini-imagenet 的原版 ImageNet 验证图](https://huggingface.co/datasets/timm/mini-imagenet/tree/bd8779f9d33c061ea6e75fdd3bce4e43dd679060/data)，第一次准备数据和权重需要网络。原图和权重分别缓存于 `data/images/`、`data/weights/`。已有缓存时可离线运行。若首次下载经由 SOCKS 代理，可先在虚拟环境中安装 `socksio`。
+
+- [候选索引](data/candidate_index.csv)、[正式测试索引](data/test_index.csv)和[50 张固定子集索引](data/slow_attack_index.csv)记录样本 ID、相对图像路径和 ImageNet 类别。
+- [干净准确率](results/tables/clean_baseline.csv)以筛选前的 500 张候选图为分母。[逐图预测](results/tables/clean_predictions.csv)保留了两模型预测及入选标记。
+- 抽样规则、模型参数和运行版本见[实验协议](docs/protocol.md)与[运行记录](docs/experiment_log.md)。
 
 ## 实验入口
 
@@ -46,4 +57,4 @@ python -m venv .venv
 | `experiments.06_defense` | 防御前后对比 |
 | `experiments.07_physical` | 打印实拍评估 |
 
-新增攻击或防御时，在 `src/attacks/` 或 `src/defenses/` 实现对应接口，由相关实验入口读取参数并调用。模型预处理、数据记录格式、指标和绘图函数可以继续共用。实施进度见 [任务清单](docs/roadmap.md)，实验定义见 [实验协议](docs/protocol.md),完整题目要求见 [题目要求](docs/problem.md)。
+新增攻击或防御时，在 `src/attacks/` 或 `src/defenses/` 实现对应接口，由相关实验入口读取参数并调用。模型预处理、数据记录格式、指标和绘图函数可以继续共用。实施进度见 [任务清单](docs/roadmap.md)，完整题目要求见 [题目要求](docs/problem.md)。

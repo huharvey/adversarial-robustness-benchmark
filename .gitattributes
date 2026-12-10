@@ -1,0 +1,5 @@
+# Preserve the bytes verified by the phase 1 run record.
+configs/default.yaml -text whitespace=cr-at-eol
+data/candidate_index.csv text eol=lf
+data/test_index.csv text eol=lf
+data/slow_attack_index.csv text eol=lf

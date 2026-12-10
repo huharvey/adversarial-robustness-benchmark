@@ -1,0 +1,3 @@
+role,model,candidate_count,correct_count,top1_accuracy
+cnn,resnet50.a1_in1k,500,403,0.806000
+transformer,vit_base_patch16_224.augreg_in1k,500,400,0.800000

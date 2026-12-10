@@ -1,0 +1,18 @@
+python -m experiments.prepare_imagenet
+Reading test-00000-of-00002.parquet
+Reading test-00001-of-00002.parquet
+Prepared 500 images in 100 classes: D:\桌面\信安导大作业\adversarial-robustness-benchmark\data\candidate_index.csv
+python -m experiments.01_clean_baseline --device cpu --batch-size 16 --cpu-threads 8
+Evaluating resnet50.a1_in1k on cpu
+  128/500
+  256/500
+  384/500
+  500/500
+  Top-1: 403/500 (80.60%)
+Evaluating vit_base_patch16_224.augreg_in1k on cpu
+  128/500
+  256/500
+  384/500
+  500/500
+  Top-1: 400/500 (80.00%)
+Common correct: 379/500; frozen: 200 + 50 subset
