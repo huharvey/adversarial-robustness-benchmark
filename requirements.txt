@@ -1,0 +1,10 @@
+# 骨架与配置检查
+PyYAML
+
+# 模型、数据与绘图
+torch
+torchvision
+timm
+Pillow
+numpy
+matplotlib

@@ -1,0 +1,30 @@
+seed: 42
+image_size: 224
+
+models:
+  cnn: resnet50
+  transformer: vit_base_patch16_224
+  weights: imagenet-1k
+
+data:
+  dataset: imagenet-validation-subset
+  image_dir: data/images
+  test_index: data/test_index.csv
+  slow_attack_index: data/slow_attack_index.csv
+  test_size: 200
+  slow_attack_subset_size: 50
+
+whitebox:
+  methods: [fgsm, pgd, cw, autoattack]
+  targeted: false
+  preferred_norm: linf
+  epsilon_levels_255: [0, 1, 2, 4, 8, 16, 32]
+  pgd:
+    steps: 40
+
+paths:
+  data: data
+  tables: results/tables
+  figures: results/figures
+  examples: results/examples
+  logs: logs
