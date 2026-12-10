@@ -1,6 +1,6 @@
 # 实验记录
 
-终端导出或录屏及运行日志放在 `logs/`，根据实验编号关联结果文件。
+终端导出和环境检查放在 `logs/`。阶段实验的日志与对应结果按运行编号查阅。
 
 ## 2026-12-10 · 阶段 1 干净基线
 
@@ -15,6 +15,27 @@
 | 日志与结果 | [终端输出](../logs/01_clean_baseline.txt)、[运行元数据](../logs/01_clean_baseline.json)、[准确率汇总](../results/tables/clean_baseline.csv)、[逐图预测](../results/tables/clean_predictions.csv)。 |
 | 核验 | 三份索引的 SHA-256 与日志一致。用逐图预测复算了两个 Top-1 和共同正确数，并从候选集独立复算了 200 张正式集和 50 张子集。两套归一化前后的组合变换与 timm 原评估变换一致。 |
 | AI 使用 | 使用 Codex 实现数据准备与干净基线流程、运行核验并整理阶段记录。 |
+
+## 2026-12-10 · 阶段 2 前置核验
+
+| 字段 | 记录 |
+| --- | --- |
+| 样本与协议 | 复用阶段 1 的[正式测试索引](../data/test_index.csv)、[固定子集索引](../data/slow_attack_index.csv)及[实验协议](protocol.md)。 |
+| 索引完整性 | 三份索引与[阶段 1 元数据](../logs/01_clean_baseline.json)记录的 SHA-256 一致。500 张候选图均在本地，50 张子集的 ID、路径和标签均与正式测试索引中的对应记录一致。 |
+| 干净基线 | 对照[逐图预测](../results/tables/clean_predictions.csv)，确认 200 张正式测试图均由两模型正确分类。 |
+| 配置检查 | 默认配置的 SHA-256 与阶段 1 记录一致。`python -m experiments.02_whitebox --check` 和现有 4 项单元测试通过。 |
+| 阶段状态 | FGSM、PGD、CW 和 AutoAttack 的实现与实验验证待完成。 |
+
+## 2026-12-10 · 公共模块兼容性修复
+
+| 字段 | 记录 |
+| --- | --- |
+| 公共指标 | [src/metrics.py](../src/metrics.py) 从 Git 提交 `32af1d3` 恢复 `accuracy()`，保留 `evaluate_attack()`。批次中出现超出 L∞ 预算或非有限的结果时，在模型推理与汇总前抛出 `ValueError`。 |
+| 配置与文档 | [src/utils.py](../src/utils.py) 支持 `extends` 和相对父配置路径，按键合并映射，并检查循环继承。[configs/attack.yaml](../configs/attack.yaml) 从公共配置继承 `paths`、模型、数据及顶层随机种子。[README.md](../README.md) 记录继承与覆盖规则。 |
+| 测试框架 | [tests/test_attacks.py](../tests/test_attacks.py) 使用可发现的 `unittest.TestCase`，以固定张量和模拟分类器检查预算校验及汇总。覆盖合法结果、批次含超预算样本、非有限扰动、非法预算和配置继承。 |
+| 测试结果 | Windows、Python 3.12.7、PyTorch 2.6.0+cpu。执行 `python -m unittest discover -s tests -v`，阶段 1 原有 4 项与新增 7 项共 11 项通过。7 个入口的默认配置检查通过，`python -m experiments.02_whitebox --config configs/attack.yaml --check` 通过。 |
+| 文件核对 | 三份冻结索引、`configs/default.yaml`、模型包装及 `src/attacks/` 下现有源码的 SHA-256 与本轮修改前一致。本节随兼容性修改写入 `docs/experiment_log.md`。 |
+| 待验证 | FGSM、PGD、CW、AutoAttack 的实际运行、第三方库与模型适配，以及阶段 2 的端到端结果。阶段 1 本轮复查范围为现有单元测试与配置检查。 |
 
 ## 单次实验记录
 

@@ -5,3 +5,9 @@ __pycache__/
 .env
 data/images/
 data/weights/
+
+# Raw white-box runs, including per-sample results and logs.
+/results/stage2/
+
+# Local GPU environment check output.
+/logs/cloud_gpu_check.log

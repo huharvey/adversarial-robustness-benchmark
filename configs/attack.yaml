@@ -1,0 +1,25 @@
+extends: default.yaml
+
+epsilon_levels: [0, 1, 2, 4, 8, 16]
+epsilon_scale: 255
+norm: Linf
+
+attacks:
+  fgsm:
+    enabled: true
+
+  pgd:
+    enabled: true
+    steps: 40
+    alpha_ratio: 0.25
+    random_start: true
+
+  cw:
+    enabled: true
+    steps: 100
+    confidence: 0.0
+
+  autoattack:
+    enabled: true
+    batch_size: 8
+    seed: 42

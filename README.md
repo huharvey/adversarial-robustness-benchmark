@@ -17,7 +17,7 @@
 
 ## 运行配置检查
 
-在仓库根目录执行。配置检查只需 PyYAML。
+在仓库根目录执行。下方的干净基线配置检查只需 PyYAML。
 
 ```powershell
 python -m venv .venv
@@ -26,7 +26,11 @@ python -m venv .venv
 & .\.venv\Scripts\python.exe -m unittest discover -s tests
 ```
 
-七个入口都支持 `--help` 和 `--check`。配置检查读取 YAML 并确认数据与输出目录存在。用 `--config` 可指定其他 YAML 文件，配置内的相对路径以仓库根目录为基准。
+七个入口都支持 `--help` 和 `--check`。配置检查读取 YAML 并确认数据与输出目录存在。用 `--config` 可指定其他 YAML 文件，数据与输出路径以仓库根目录为基准。
+
+`configs/default.yaml` 维护公共路径、模型和数据配置。`configs/attack.yaml` 通过 `extends: default.yaml` 继承公共配置，并保留实验专属字段。`extends` 的相对路径以声明它的 YAML 文件所在目录为基准。子配置中的映射按键合并，列表和标量整体替换。独立的完整 YAML 也可直接使用。
+
+阶段 2 的入口会加载 PyTorch 和 NumPy。安装项目依赖后，可用 `python -m experiments.02_whitebox --check --config configs/attack.yaml` 检查配置。使用 Foolbox 时，Git 需要在 `PATH` 上。
 
 ## 阶段 1 · 干净基线与冻结索引
 
@@ -58,3 +62,10 @@ python -m venv .venv
 | `experiments.07_physical` | 打印实拍评估 |
 
 新增攻击或防御时，在 `src/attacks/` 或 `src/defenses/` 实现对应接口，由相关实验入口读取参数并调用。模型预处理、数据记录格式、指标和绘图函数可以继续共用。实施进度见 [任务清单](docs/roadmap.md)，完整题目要求见 [题目要求](docs/problem.md)。
+
+## Git 提交格式
+
+提交标题使用 `type: summary`，需要标明模块时使用 `type(scope): summary`。例如 `feat(whitebox): add benchmark runner` 和 `docs: record GPU environment`。
+
+- `feat` 用于新增功能，`fix` 用于修复问题，`refactor` 用于保持行为的代码调整。
+- `docs` 用于文档，`test` 用于测试，`chore` 用于依赖、仓库维护和实验结果归档。

@@ -11,7 +11,16 @@ DEFAULT_CONFIG = PROJECT_ROOT / "configs" / "default.yaml"
 
 
 def load_config(path: Path = DEFAULT_CONFIG) -> dict[str, Any]:
-    """Read an experiment configuration from a YAML mapping."""
+    """Read YAML, resolving an optional `extends` path relative to the YAML file."""
+    return _load_config(path, ())
+
+
+def _load_config(path: Path, ancestors: tuple[Path, ...]) -> dict[str, Any]:
+    resolved = path.resolve()
+    if resolved in ancestors:
+        chain = " -> ".join(str(item) for item in (*ancestors, resolved))
+        raise ValueError(f"Circular configuration inheritance: {chain}")
+
     try:
         with path.open(encoding="utf-8") as stream:
             config = yaml.safe_load(stream)
@@ -19,7 +28,26 @@ def load_config(path: Path = DEFAULT_CONFIG) -> dict[str, Any]:
         raise ValueError(f"Invalid YAML in {path}: {error}") from error
     if not isinstance(config, dict):
         raise ValueError(f"Expected a configuration mapping in {path}")
-    return config
+    if "extends" not in config:
+        return config
+
+    parent = config.pop("extends")
+    if not isinstance(parent, str) or not parent.strip():
+        raise ValueError(f"extends must be a nonempty configuration path in {path}")
+    base = _load_config(path.parent / parent, (*ancestors, resolved))
+    return _merge_config(base, config)
+
+
+def _merge_config(base: dict[str, Any], overrides: dict[str, Any]) -> dict[str, Any]:
+    """Merge mappings recursively and replace all other values."""
+    result = base.copy()
+    for key, value in overrides.items():
+        previous = result.get(key)
+        if isinstance(previous, dict) and isinstance(value, dict):
+            result[key] = _merge_config(previous, value)
+        else:
+            result[key] = value
+    return result
 
 
 def write_artifacts(outputs: dict[Path, bytes], *, frozen: Set[Path] = frozenset()) -> None:

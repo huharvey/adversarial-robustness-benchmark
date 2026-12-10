@@ -11,3 +11,8 @@ Pillow
 numpy
 matplotlib
 pyarrow
+
+# CW 与 AutoAttack 的评估依赖
+foolbox
+adversarial-robustness-toolbox
+autoattack @ https://codeload.github.com/fra31/auto-attack/tar.gz/a39220048b3c9f2cca9a4d3a54604793c68eca7e#sha256=7e86901e4c139db03893976ea1956a3cfed32514caa4a95055332ae1fc60bbfb

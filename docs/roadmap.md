@@ -16,6 +16,7 @@
   - **验收** · [干净准确率](../results/tables/clean_baseline.csv)、[正式测试索引](../data/test_index.csv)、[50 张子集索引](../data/slow_attack_index.csv)、[实验协议](protocol.md)、[运行记录](experiment_log.md)。
 
 - [ ] **阶段 2 · 白盒攻击**
+  - [x] 核对阶段 1 冻结的 200 张正式测试图、50 张固定子集和默认配置。样本索引及配置的校验结果见[阶段 2 前置核验](experiment_log.md#2026-12-10--阶段-2-前置核验)。
   - [ ] 实现并验证 FGSM、PGD、CW、AutoAttack 四个模块。按作业规定可调用对抗攻击库，记录所用算法的目标函数和迭代过程。
   - **验收** · 四个通过验证的攻击模块，供两个模型共用。
 
