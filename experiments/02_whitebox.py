@@ -215,6 +215,91 @@ def get_attack_params(name, cfg, eps):
 # 4. 执行单组实验
 # ============================================================
 
+def make_result_rows(model_name, attack_name, eps, labels, sample_ids, metrics, elapsed):
+    rows = []
+    for i in range(len(labels)):
+
+        sample_id = sample_ids[i]
+
+        if torch.is_tensor(sample_id):
+            sample_id = sample_id.item()
+
+        label = int(labels[i].item())
+        clean_pred = int(metrics["clean_pred"][i])
+        adv_pred = int(metrics["adv_pred"][i])
+
+        rows.append({
+            "model": model_name,
+            "attack": attack_name,
+            "epsilon": eps,
+            "epsilon_255": eps * 255,
+
+            "sample_id": str(sample_id),
+            "label": label,
+
+            "clean_pred": clean_pred,
+            "adv_pred": adv_pred,
+
+            "clean_correct": int(clean_pred == label),
+            "adv_correct": int(adv_pred == label),
+            "success": int(metrics["success"][i]),
+
+            "linf": float(metrics["linf"][i]),
+            "l2": float(metrics["l2"][i]),
+
+            "time_per_image": elapsed / len(labels),
+        })
+    return rows
+
+
+def summarize_results(model_name, attack_name, eps, params, rows, total_time,
+                      peak_memory, method_variant):
+    if not rows:
+        raise RuntimeError("Empty evaluation dataset")
+
+    # 按实际样本数量汇总，而不是平均各 batch 的 ASR
+    n = len(rows)
+    n_clean = sum(r["clean_correct"] for r in rows)
+    n_success = sum(r["success"] for r in rows)
+    n_robust = sum(r["adv_correct"] for r in rows)
+
+    summary = {
+        "model": model_name,
+        "norm": "Linf",
+        "attack_params": json.dumps(params, sort_keys=True),
+        "method_variant": method_variant,
+        "attack": attack_name,
+        "epsilon": eps,
+        "epsilon_255": eps * 255,
+
+        "num_samples": n,
+        "num_clean_correct": n_clean,
+        "num_success": n_success,
+
+        "clean_accuracy": n_clean / n,
+
+        "asr": (
+            n_success / n_clean
+            if n_clean > 0 else None
+        ),
+
+        "robust_accuracy": n_robust / n,
+
+        "linf_mean": sum(r["linf"] for r in rows) / n,
+        "linf_max": max(r["linf"] for r in rows),
+        "l2_mean": sum(r["l2"] for r in rows) / n,
+
+        "budget_violations": 0,
+
+        "total_time": total_time,
+        "time_per_image": total_time / n,
+        "peak_memory_mb": peak_memory,
+    }
+
+    return summary
+
+
+
 def run_single_experiment(
     model,
     model_name,
@@ -301,89 +386,126 @@ def run_single_experiment(
         if not metrics["clean_pred"].eq(labels.detach().cpu()).all():
             raise ValueError("Debug image is no longer correctly classified; check preprocessing and weights")
 
-        # 保存逐样本结果
-        for i in range(len(labels)):
-
-            sample_id = sample_ids[i]
-
-            if torch.is_tensor(sample_id):
-                sample_id = sample_id.item()
-
-            label = int(labels[i].item())
-            clean_pred = int(metrics["clean_pred"][i])
-            adv_pred = int(metrics["adv_pred"][i])
-
-            rows.append({
-                "model": model_name,
-                "attack": attack_name,
-                "epsilon": eps,
-                "epsilon_255": eps * 255,
-
-                "sample_id": str(sample_id),
-                "label": label,
-
-                "clean_pred": clean_pred,
-                "adv_pred": adv_pred,
-
-                "clean_correct": int(clean_pred == label),
-                "adv_correct": int(adv_pred == label),
-                "success": int(metrics["success"][i]),
-
-                "linf": float(metrics["linf"][i]),
-                "l2": float(metrics["l2"][i]),
-
-                "time_per_image": elapsed / len(labels),
-            })
-
-    if not rows:
-        raise RuntimeError("Empty evaluation dataset")
-
-    # 按实际样本数量汇总，而不是平均各 batch 的 ASR
-    n = len(rows)
-    n_clean = sum(r["clean_correct"] for r in rows)
-    n_success = sum(r["success"] for r in rows)
-    n_robust = sum(r["adv_correct"] for r in rows)
+        rows.extend(make_result_rows(
+            model_name, attack_name, eps, labels, sample_ids, metrics, elapsed
+        ))
 
     peak_memory = (
         torch.cuda.max_memory_allocated(device) / 1024**2
-        if device.type == "cuda"
-        else None
+        if device.type == "cuda" else None
     )
-
-    summary = {
-        "model": model_name,
-        "norm": "Linf",
-        "attack_params": json.dumps(params, sort_keys=True),
-        "method_variant": {"cw": "ART CW-Linf + post-projection", "autoattack": "standard"}.get(attack_name, attack_name),
-        "attack": attack_name,
-        "epsilon": eps,
-        "epsilon_255": eps * 255,
-
-        "num_samples": n,
-        "num_clean_correct": n_clean,
-        "num_success": n_success,
-
-        "clean_accuracy": n_clean / n,
-
-        "asr": (
-            n_success / n_clean
-            if n_clean > 0 else None
-        ),
-
-        "robust_accuracy": n_robust / n,
-
-        "linf_mean": sum(r["linf"] for r in rows) / n,
-        "linf_max": max(r["linf"] for r in rows),
-        "l2_mean": sum(r["l2"] for r in rows) / n,
-
-        "budget_violations": 0,
-
-        "total_time": total_time,
-        "time_per_image": total_time / n,
-        "peak_memory_mb": peak_memory,
-    }
-
+    summary = summarize_results(
+        model_name, attack_name, eps, params, rows, total_time, peak_memory,
+        {"cw": "ART CW-Linf + post-projection", "autoattack": "standard"}.get(attack_name, attack_name),
+    )
     return summary, rows
+
+
+CW_VARIANT = "ART CW-Linf + distance-threshold statistics"
+
+
+def run_cw_threshold_experiments(model, model_name, loader, epsilons, cfg, device, output_dir):
+    """Search each image once and evaluate the same candidate at every budget.
+
+    Out-of-budget or unsuccessful candidates are represented by the clean input
+    in budget-specific rows, never by a projected adversarial example. Raw search
+    distances and predictions are preserved separately. Search time is shared
+    across thresholds and charged only to the first positive budget in the CSV.
+    """
+    set_seed(cfg.get("seed", 42))
+    positive = [e for e in epsilons if e > 0]
+    params = get_attack_params("cw", cfg, max(positive, default=0.0))
+    # eps is a legacy constructor parameter; search() does not use it.
+    attack = build_attack("cw", **params) if positive else None
+    search_params = {k: v for k, v in params.items() if k != "eps"}
+    charged_eps = positive[0] if positive else None
+    rows_by_eps = {e: [] for e in epsilons}
+    raw_rows = []
+    raw_batches = []
+    total_time = 0.0
+    if device.type == "cuda":
+        torch.cuda.reset_peak_memory_stats(device)
+    LOGGER.info("Model=%s | Attack=cw | Native search once; thresholds=%s", model_name, epsilons)
+
+    for batch in loader:
+        images, labels, sample_ids = unpack_batch(batch)
+        images, labels = images.to(device), labels.to(device)
+        original = images.detach().clone()
+        if not torch.isfinite(images).all() or images.min() < 0 or images.max() > 1:
+            raise ValueError("Invalid input pixel range or non-finite input")
+        elapsed = 0.0
+        if attack is not None:
+            synchronize(device)
+            start = time.perf_counter()
+            with torch.enable_grad():
+                raw = attack.search(model, images, labels)
+            synchronize(device)
+            elapsed = time.perf_counter() - start
+        else:
+            raw = original.clone()
+        total_time += elapsed
+        if raw.shape != original.shape or not torch.equal(images, original):
+            raise ValueError("Output shape mismatch or original input was modified")
+        if not torch.isfinite(raw).all() or raw.min() < 0 or raw.max() > 1:
+            raise ValueError("Invalid CW search output pixel range or non-finite output")
+        # Any valid pair of [0,1] pixel images has L-infinity distance <= 1.
+        # This validates the search domain, not any requested evaluation budget.
+        raw_metrics = evaluate_attack(model, original, raw, labels, 1.0)
+        if not raw_metrics["clean_pred"].eq(labels.detach().cpu()).all():
+            raise ValueError("Debug image is no longer correctly classified; check preprocessing and weights")
+        if attack is not None:
+            for i, sid in enumerate(sample_ids):
+                raw_rows.append({
+                    "model": model_name, "sample_id": str(sid.item() if torch.is_tensor(sid) else sid),
+                    "label": int(labels[i]), "clean_pred": int(raw_metrics["clean_pred"][i]),
+                    "raw_pred": int(raw_metrics["adv_pred"][i]),
+                    "search_success": int(raw_metrics["success"][i]),
+                    "raw_linf": float(raw_metrics["linf"][i]),
+                    "raw_l2": float(raw_metrics["l2"][i]),
+                    "time_per_image": elapsed / len(labels),
+                })
+            raw_batches.append({
+                "sample_ids": [str(sid.item() if torch.is_tensor(sid) else sid) for sid in sample_ids],
+                "labels": labels.detach().cpu(), "original": original.cpu(),
+                "raw": raw.detach().cpu(),
+            })
+        for eps in rows_by_eps:
+            # A candidate is usable only if the search actually found a
+            # misclassification and the measured distance meets the budget.
+            # Use the same floating-point tolerance as evaluate_attack.
+            eligible = raw_metrics["success"] & (raw_metrics["linf"] <= eps + 1e-6)
+            if eps == 0:
+                eligible = torch.zeros_like(eligible)
+            mask = eligible.to(device).reshape((-1,) + (1,) * (original.ndim - 1))
+            selected = torch.where(mask, raw, original)
+            metrics = evaluate_attack(model, original, selected, labels, eps)
+            if not torch.equal(metrics["success"], eligible):
+                raise ValueError("CW threshold result differs from verified candidate eligibility")
+            rows_by_eps[eps].extend(make_result_rows(
+                model_name, "cw", eps, labels, sample_ids, metrics,
+                elapsed if eps == charged_eps else 0.0,
+            ))
+    peak_memory = (torch.cuda.max_memory_allocated(device) / 1024**2
+                   if device.type == "cuda" else None)
+    if attack is not None:
+        output_dir = Path(output_dir)
+        save_csv(output_dir / f"cw_search_{model_name}.csv", raw_rows)
+        tensor_path = output_dir / f"cw_search_{model_name}.pt"
+        temp_path = tensor_path.with_suffix(".tmp")
+        torch.save(raw_batches, temp_path)
+        temp_path.replace(tensor_path)
+        save_json(output_dir / f"cw_search_{model_name}.json", {
+            "method_variant": CW_VARIANT, "search_params": search_params,
+            "total_search_time": total_time, "num_samples": len(raw_rows),
+            "timing_policy": "Shared native search time charged to first positive epsilon only; other thresholds reuse it.",
+            "charged_epsilon": charged_eps,
+        })
+    return [
+        (summarize_results(model_name, "cw", eps, search_params, rows_by_eps[eps],
+                           total_time if eps == charged_eps else 0.0, peak_memory, CW_VARIANT),
+         rows_by_eps[eps])
+        for eps in epsilons
+    ]
 
 
 # ============================================================
@@ -409,6 +531,8 @@ def run_experiments(cfg, model_names, device, output_dir,
         raise ValueError(f"Requested method is not enabled: {attack_names}")
     if not epsilons or any(not np.isfinite(e) or not 0 <= e <= 1 for e in epsilons):
         raise ValueError("Invalid epsilon levels")
+    if len(set(epsilons)) != len(epsilons):
+        raise ValueError("Duplicate epsilon levels")
     if batch_size <= 0:
         raise ValueError("Batch size must be positive")
 
@@ -432,6 +556,7 @@ def run_experiments(cfg, model_names, device, output_dir,
             "epsilon_levels": eps_levels,
             "split": "debug_non_test",
             "debug_count": debug_count,
+            "cw_evaluation": CW_VARIANT if "cw" in attack_names else None,
         }
     )
 
@@ -443,47 +568,26 @@ def run_experiments(cfg, model_names, device, output_dir,
         loader = create_loader(cfg, classifier, samples, batch_size)
 
         for attack_name in attack_names:
+            if attack_name == "cw":
+                groups = run_cw_threshold_experiments(
+                    model, model_name, loader, epsilons, cfg, device, output_dir
+                )
+            else:
+                # Keep other methods' existing per-budget execution and saving.
+                groups = (run_single_experiment(
+                    model=model, model_name=model_name, loader=loader,
+                    attack_name=attack_name, eps=eps, cfg=cfg, device=device,
+                ) for eps in epsilons)
 
-            for eps in epsilons:
-
-                try:
-                    summary, rows = run_single_experiment(
-                        model=model,
-                        model_name=model_name,
-                        loader=loader,
-                        attack_name=attack_name,
-                        eps=eps,
-                        cfg=cfg,
-                        device=device,
-                    )
-
-                except Exception:
-                    LOGGER.exception(
-                        "Experiment failed: %s / %s / %s",
-                        model_name, attack_name, eps
-                    )
-                    raise
-
+            for summary, rows in groups:
                 summaries.append(summary)
                 all_rows.extend(rows)
-
                 completed += 1
-
-                # 每完成一组就保存，避免中途退出丢失结果
-                save_csv(
-                    output_dir / "attack_summary.csv",
-                    summaries,
-                )
-
-                save_csv(
-                    output_dir / "per_sample_results.csv",
-                    all_rows,
-                )
-
-                LOGGER.info(
-                    "[%d/%d] ASR=%s",
-                    completed, total, summary["asr"]
-                )
+                save_csv(output_dir / "attack_summary.csv", summaries)
+                save_csv(output_dir / "per_sample_results.csv", all_rows)
+                LOGGER.info("[%d/%d] %s / %s / eps=%.6f ASR=%s",
+                            completed, total, model_name, attack_name,
+                            summary["epsilon"], summary["asr"])
 
         del model, classifier, loader
 

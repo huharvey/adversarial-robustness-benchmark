@@ -103,3 +103,79 @@ class EvaluationBudgetTests(unittest.TestCase):
                 with self.assertRaisesRegex(ValueError, "eps must be finite and non-negative"):
                     evaluate_attack(model, self.inputs, self.inputs, self.labels, eps=eps)
                 model.assert_not_called()
+
+
+class CWThresholdTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        import importlib
+        try:
+            import torch
+            cls.runner = importlib.import_module("experiments.02_whitebox")
+        except ModuleNotFoundError as error:
+            if error.name not in ("torch", "numpy"):
+                raise
+            raise unittest.SkipTest("PyTorch and NumPy are required") from error
+        cls.torch = torch
+
+    def test_shared_search_preserves_candidates_and_enforces_budget(self):
+        from unittest.mock import patch
+        torch = self.torch
+        # Three clean-correct images. Two cross the classifier decision boundary;
+        # the third has a small perturbation but remains correctly classified.
+        images = torch.tensor([[0.49], [0.35], [0.20]])
+        raw = torch.tensor([[0.51], [0.55], [0.21]])
+        labels = torch.zeros(3, dtype=torch.long)
+        model = lambda x: torch.cat((0.5 - x, x - 0.5), dim=1)
+        attack = Mock()
+        attack.search.side_effect = [raw[:2], raw[2:]]
+        loader = [(images[:2], labels[:2], ["a", "b"]),
+                  (images[2:], labels[2:], ["c"])]
+        cfg = {"seed": 42, "attacks": {"cw": {"steps": 100}}}
+        budgets = [0.0, 0.01, 0.03, 0.25]
+        with TemporaryDirectory() as directory, patch.object(self.runner, "build_attack", return_value=attack):
+            groups = self.runner.run_cw_threshold_experiments(
+                model, "cnn", loader, budgets, cfg, torch.device("cpu"), Path(directory))
+            self.assertEqual(attack.search.call_count, 2)
+            attack.assert_not_called()
+            self.assertEqual([s["asr"] for s, _ in groups], [0, 0, 1/3, 2/3])
+            self.assertEqual([r["success"] for r in groups[2][1]], [1, 0, 0])
+            self.assertEqual([r["linf"] for r in groups[2][1]][1:], [0, 0])
+            for summary, rows in groups:
+                self.assertEqual(summary["budget_violations"], 0)
+                self.assertTrue(all(r["linf"] <= summary["epsilon"] + 1e-6 for r in rows))
+            import csv
+            with (Path(directory) / "cw_search_cnn.csv").open() as stream:
+                candidates = list(csv.DictReader(stream))
+            self.assertEqual([r["search_success"] for r in candidates], ["1", "1", "0"])
+            self.assertGreater(float(candidates[1]["raw_linf"]), 0.03)
+            batches = torch.load(Path(directory) / "cw_search_cnn.pt", weights_only=True)
+            self.assertTrue(torch.equal(torch.cat([b["raw"] for b in batches]), raw))
+            self.assertEqual(groups[2][0]["total_time"], 0)
+
+    def test_zero_budget_skips_search(self):
+        from unittest.mock import patch
+        torch = self.torch
+        model = lambda x: torch.cat((1-x, x), dim=1)
+        loader = [(torch.tensor([[0.25]]), torch.tensor([0]), ["a"])]
+        cfg = {"attacks": {"cw": {"steps": 100}}}
+        with TemporaryDirectory() as directory, patch.object(self.runner, "build_attack") as build:
+            groups = self.runner.run_cw_threshold_experiments(
+                model, "cnn", loader, [0.0], cfg, torch.device("cpu"), Path(directory))
+            build.assert_not_called()
+            self.assertEqual(groups[0][0]["asr"], 0)
+            self.assertFalse((Path(directory) / "cw_search_cnn.pt").exists())
+
+    def test_nonfinite_raw_candidate_rejected(self):
+        from unittest.mock import patch
+        torch = self.torch
+        attack = Mock()
+        attack.search.return_value = torch.tensor([[float("nan")]])
+        model = Mock()
+        loader = [(torch.tensor([[0.25]]), torch.tensor([0]), ["a"])]
+        cfg = {"attacks": {"cw": {"steps": 100}}}
+        with TemporaryDirectory() as directory, patch.object(self.runner, "build_attack", return_value=attack):
+            with self.assertRaisesRegex(ValueError, "non-finite output"):
+                self.runner.run_cw_threshold_experiments(
+                    model, "cnn", loader, [0.1], cfg, torch.device("cpu"), Path(directory))
+            model.assert_not_called()

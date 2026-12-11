@@ -65,6 +65,15 @@ class CWLinf:
         if self.eps == 0:
             return images.detach().clone()
 
+        # Legacy fixed-budget interface; the white-box benchmark uses search()
+        # and threshold statistics instead of this post-projection.
+        raw = self.search(model, images, labels)
+        delta = (raw - images).clamp(-self.eps, self.eps)
+        return (images + delta).clamp(0, 1).detach()
+
+    @torch.enable_grad()
+    def search(self, model, images, labels):
+        """Return the native ART search result, without an external budget or projection."""
         from art.attacks.evasion import CarliniLInfMethod
         from art.estimators.classification import PyTorchClassifier
 
@@ -99,8 +108,4 @@ class CWLinf:
             dtype=images.dtype,
         )
 
-        delta = (x_adv - images).clamp(
-            -self.eps, self.eps
-        )
-
-        return (images + delta).clamp(0, 1).detach()
+        return x_adv.detach()
