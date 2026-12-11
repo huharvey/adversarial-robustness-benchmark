@@ -43,8 +43,18 @@ def compare(paths, config):
             for model in models:
                 groups[method, budget, model] = {}
 
+    required = {
+        "attack", "epsilon_255", "model", "sample_id", "label",
+        "clean_correct", "adv_correct", "success", "linf", "l2",
+    }
     for path in paths:
-        for row in read_rows(path):
+        records = read_rows(path)
+        if not records:
+            raise ValueError(f"No per-image records in {path}.")
+        missing = required - records[0].keys()
+        if missing:
+            raise ValueError(f"{path}: missing per-image columns: {', '.join(sorted(missing))}")
+        for row in records:
             method = row["attack"]
             # Remove round-off from conversion back to 8-bit units.
             budget = round(float(row["epsilon_255"]), 10)
@@ -100,6 +110,40 @@ def compare(paths, config):
     return comparisons
 
 
+def write_gap_summary(by_method, path):
+    fields = (
+        "attack", "num_samples", "num_positive_budgets", "mean_absolute_gap_pp",
+        "max_absolute_gap_pp", "budgets_at_max_gap_255",
+        "min_absolute_gap_pp", "budgets_at_min_gap_255",
+    )
+    summaries = []
+    for method, points in by_method.items():
+        positive = [row for row in points if row["epsilon_255"] > 0]
+        if not positive:
+            continue
+        gaps = [round(abs(row["transformer_minus_cnn_pp"]), 10) for row in positive]
+        smallest, largest = min(gaps), max(gaps)
+        summaries.append({
+            "attack": method,
+            "num_samples": positive[0]["num_samples"],
+            "num_positive_budgets": len(positive),
+            "mean_absolute_gap_pp": sum(gaps) / len(gaps),
+            "max_absolute_gap_pp": largest,
+            "budgets_at_max_gap_255": ", ".join(
+                str(row["epsilon_255"]) for row, gap in zip(positive, gaps) if gap == largest
+            ),
+            "min_absolute_gap_pp": smallest,
+            "budgets_at_min_gap_255": ", ".join(
+                str(row["epsilon_255"]) for row, gap in zip(positive, gaps) if gap == smallest
+            ),
+        })
+    summaries.sort(key=lambda row: (-row["mean_absolute_gap_pp"], row["attack"]))
+    with path.open("w", newline="", encoding="utf-8") as target:
+        writer = csv.DictWriter(target, fieldnames=fields)
+        writer.writeheader()
+        writer.writerows(summaries)
+
+
 def write_report(rows, output):
     import matplotlib
     matplotlib.use("Agg")
@@ -132,6 +176,7 @@ def write_report(rows, output):
     output.mkdir(parents=True, exist_ok=True)
     save_figure(figure, output / "architecture_comparison.png")
     plt.close(figure)
+    write_gap_summary(by_method, output / "architecture_gaps.csv")
     with (output / "architecture_comparison.csv").open(
         "w", newline="", encoding="utf-8"
     ) as target:
