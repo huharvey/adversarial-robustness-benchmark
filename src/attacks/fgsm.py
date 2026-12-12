@@ -6,8 +6,10 @@ class FGSM:
     def __init__(self, eps: float):
         self.eps = eps
 
+    @staticmethod
     @torch.enable_grad()
-    def __call__(self, model, images, labels):
+    def direction(model, images, labels):
+        """The clean-input sign is independent of the budget in a sweep."""
         x = images.detach().clone()
         x.requires_grad_(True)
 
@@ -20,10 +22,8 @@ class FGSM:
         # 对输入图像求梯度
         grad = torch.autograd.grad(loss, x)[0]
 
-        # 更新输入图像
-        x_adv = x + self.eps * grad.sign()
+        return grad.sign().detach()
 
-        # 保证像素合法
-        x_adv = x_adv.clamp(0, 1)
-
-        return x_adv.detach()
+    def __call__(self, model, images, labels):
+        direction = self.direction(model, images, labels)
+        return (images.detach() + self.eps * direction).clamp(0, 1)

@@ -72,6 +72,27 @@ unshare -Urn env HF_HUB_OFFLINE=1 MPLBACKEND=Agg bash -ec '
 
 脚本按阶段 3 的结果选图，用本地 CPU 重新计算 FGSM 和分类分数，输出到 `results/figures/` 和 `results/tables/`。图中星号表示本次预测与原始 GPU 记录不同。[环境、复核及运行日志](docs/experiment_log.md#2026-12-12--阶段-4-扰动可视化与失败分析)
 
+## 阶段 5 · 双向黑盒迁移
+
+[迁移矩阵与结果分析](docs/stage5_transfer_analysis.md)对照 FGSM 在七档预算下的白盒成功率和双向迁移成功率，并检查固定裁剪后方向差异是否保留。[统计口径](docs/protocol.md#阶段-5-的双向黑盒迁移) · [矩阵 CSV](results/tables/stage5_matrix.csv) · [条件成功率](results/tables/stage5_directions.csv) · [图表](results/figures/stage5_transfer.png)
+
+仅复算报告时，仓库内的逐图 CSV、冻结索引和运行清单已经足够。环境需要 PyYAML、NumPy 和 Matplotlib。
+
+```bash
+python -m experiments.05_transfer --check
+python -m experiments.05_transfer --report-only
+```
+
+完整实验沿用阶段 4 的隔离环境与缓存，需备齐 200 张原图和两套权重。在仓库根目录执行以下命令会重算逐图预测和图表。
+
+```bash
+unshare -Urn env HF_HUB_OFFLINE=1 MPLBACKEND=Agg bash -ec '
+  ip -br link
+  ip route
+  python -u -m experiments.05_transfer --batch-size 8
+'
+```
+
 ## 实验入口
 
 | 模块 | 阶段 |

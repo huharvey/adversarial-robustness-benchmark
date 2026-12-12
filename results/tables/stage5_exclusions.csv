@@ -1,0 +1,7 @@
+sample_id,label,crop,model,prediction
+ILSVRC2012_val_00001650,919,cnn,transformer,791
+ILSVRC2012_val_00004275,702,cnn,transformer,543
+ILSVRC2012_val_00004472,997,cnn,transformer,947
+ILSVRC2012_val_00006966,301,cnn,transformer,310
+ILSVRC2012_val_00002250,524,transformer,cnn,461
+ILSVRC2012_val_00002337,972,transformer,cnn,500

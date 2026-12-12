@@ -1,0 +1,50 @@
++ date -Iseconds
+2026-12-12T22:36:09+09:00
++ uname -sr
+Linux 6.6.87.2-microsoft-standard-WSL2
++ ip -br link
+lo               DOWN           00:00:00:00:00:00 <LOOPBACK>
++ ip route
++ python -V
+Python 3.12.3
++ python -m pip list
++ grep -E '^(torch|torchvision|pillow|timm|numpy|matplotlib) '
+matplotlib        3.11.2
+numpy             2.5.5
+pillow            13.0.0
+timm              1.0.32
+torch             2.6.0+cpu
+torchvision       0.21.0+cpu
++ python -u -m experiments.05_transfer
+Verified 200 image hashes. CPU, batch size 8, 8 threads.
+cnn resnet50.a1_in1k crop_pct 0.95
+transformer vit_base_patch16_224.augreg_in1k crop_pct 0.9
+cnn crop: batch 1/25, 112 rows, 26.4s
+cnn crop: batch 5/25, 560 rows, 130.3s
+cnn crop: batch 10/25, 1120 rows, 250.2s
+cnn crop: batch 15/25, 1680 rows, 379.8s
+cnn crop: batch 20/25, 2240 rows, 512.1s
+cnn crop: batch 25/25, 2800 rows, 637.8s
+transformer crop: batch 1/25, 2912 rows, 663.0s
+transformer crop: batch 5/25, 3360 rows, 763.0s
+transformer crop: batch 10/25, 3920 rows, 890.5s
+transformer crop: batch 15/25, 4480 rows, 1011.5s
+transformer crop: batch 20/25, 5040 rows, 1135.9s
+transformer crop: batch 25/25, 5600 rows, 1268.7s
+5600 validated rows, 194/200 common clean-correct IDs
+k= 0 cnn -> transformer: 0/194, conditional 0/0
+k= 0 transformer -> cnn: 0/194, conditional 0/0
+k= 1 cnn -> transformer: 0/194, conditional 0/114
+k= 1 transformer -> cnn: 3/194, conditional 3/106
+k= 2 cnn -> transformer: 2/194, conditional 2/122
+k= 2 transformer -> cnn: 9/194, conditional 9/135
+k= 4 cnn -> transformer: 7/194, conditional 7/125
+k= 4 transformer -> cnn: 18/194, conditional 18/156
+k= 8 cnn -> transformer: 7/194, conditional 7/126
+k= 8 transformer -> cnn: 30/194, conditional 30/161
+k=16 cnn -> transformer: 25/194, conditional 25/120
+k=16 transformer -> cnn: 62/194, conditional 62/170
+k=32 cnn -> transformer: 42/194, conditional 40/138
+k=32 transformer -> cnn: 96/194, conditional 95/176
++ date -Iseconds
+2026-12-12T22:57:59+09:00
