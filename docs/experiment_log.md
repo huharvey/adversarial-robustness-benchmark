@@ -63,6 +63,7 @@
 | 逐图与汇总核验 | 复核 7,000 条逐图记录。FGSM、PGD 各 2,800 条，CW、AutoAttack 各 700 条。逐组核对冻结样本 ID 和标签，并复算攻击成功率、L∞ 均值与最大值、L2 均值，与 56 组汇总一致。零预算的攻击成功率和扰动均为 0，各组实测 L∞ 均在预算及 `1e-6` 数值容差内。用 ViT 的原始 CW 候选表复核了各档的成功判据。 |
 | 本地成果 | [逐图 CSV](../results/stage3/full_l4_20261212_054157/per_sample_results.csv)、[攻击汇总](../results/stage3/full_l4_20261212_054157/attack_summary.csv)、[架构对比表](../results/stage3/full_l4_20261212_054157/architecture_comparison.csv)、[方法差距汇总](../results/stage3/full_l4_20261212_054157/architecture_gaps.csv)、[对比图](../results/stage3/full_l4_20261212_054157/architecture_comparison.png)。跨方法比较使用共同覆盖的 50 张图。原始运行目录由 Git 忽略，文件链接对应本地副本。 |
 | CW 中间产物 | 两种模型的预算内逐图结果和断点均已回传。原始候选 CSV 仅保留了 [ViT 的版本](../results/stage3/full_l4_20261212_054157/cw_search_vit_base_patch16_224.augreg_in1k.csv)，两种模型的候选张量 `.pt` 均未回传。 |
+| 架构差异 | 50 张共同子集上，FGSM 的平均绝对差为 13.00 个百分点，CW 为 0.33 个百分点，分别是四种方法中的最大值和最小值。[逐档结果与架构解释](stage3_architecture_analysis.md) |
 
 ## 单次实验记录
 
