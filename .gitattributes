@@ -3,3 +3,5 @@ configs/default.yaml -text whitespace=cr-at-eol
 data/candidate_index.csv text eol=lf
 data/test_index.csv text eol=lf
 data/slow_attack_index.csv text eol=lf
+# Keep the Stage 4 CSV checksums valid on Windows checkouts.
+results/tables/stage4_*.csv text eol=lf

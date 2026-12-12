@@ -1,0 +1,76 @@
+sample_id,label,model,fgsm_success_levels_255,pgd_success_1,pgd_success_2,pgd_success_4
+ILSVRC2012_val_00000166,687,resnet50.a1_in1k,,0,1,1
+ILSVRC2012_val_00000166,687,vit_base_patch16_224.augreg_in1k,,0,1,1
+ILSVRC2012_val_00000235,973,resnet50.a1_in1k,,1,1,1
+ILSVRC2012_val_00000235,973,vit_base_patch16_224.augreg_in1k,2 4 8 16,1,1,1
+ILSVRC2012_val_00000284,881,vit_base_patch16_224.augreg_in1k,,1,1,1
+ILSVRC2012_val_00000374,546,resnet50.a1_in1k,1 2 4,1,1,1
+ILSVRC2012_val_00000392,471,resnet50.a1_in1k,4,1,1,1
+ILSVRC2012_val_00000547,99,resnet50.a1_in1k,,1,1,1
+ILSVRC2012_val_00000563,781,resnet50.a1_in1k,2 4,1,1,1
+ILSVRC2012_val_00000563,781,vit_base_patch16_224.augreg_in1k,,1,1,1
+ILSVRC2012_val_00000567,858,resnet50.a1_in1k,,1,1,1
+ILSVRC2012_val_00000700,657,resnet50.a1_in1k,1 2 4 8 16,1,1,1
+ILSVRC2012_val_00000814,687,resnet50.a1_in1k,8 16,1,1,1
+ILSVRC2012_val_00000857,800,resnet50.a1_in1k,,1,1,1
+ILSVRC2012_val_00000903,919,vit_base_patch16_224.augreg_in1k,1 2 4 8,1,1,1
+ILSVRC2012_val_00000952,96,resnet50.a1_in1k,,0,1,1
+ILSVRC2012_val_00000952,96,vit_base_patch16_224.augreg_in1k,,0,0,1
+ILSVRC2012_val_00000995,919,resnet50.a1_in1k,1 2 4 8,1,1,1
+ILSVRC2012_val_00001185,64,vit_base_patch16_224.augreg_in1k,4 8,1,1,1
+ILSVRC2012_val_00001219,556,resnet50.a1_in1k,,1,1,1
+ILSVRC2012_val_00001219,556,vit_base_patch16_224.augreg_in1k,1,1,1,1
+ILSVRC2012_val_00001335,279,resnet50.a1_in1k,,1,1,1
+ILSVRC2012_val_00001335,279,vit_base_patch16_224.augreg_in1k,2 4 8 16,1,1,1
+ILSVRC2012_val_00001567,741,resnet50.a1_in1k,,1,1,1
+ILSVRC2012_val_00001622,687,resnet50.a1_in1k,,1,1,1
+ILSVRC2012_val_00001622,687,vit_base_patch16_224.augreg_in1k,,0,0,1
+ILSVRC2012_val_00001736,779,resnet50.a1_in1k,1 2 4 8,1,1,1
+ILSVRC2012_val_00001771,779,resnet50.a1_in1k,,0,0,1
+ILSVRC2012_val_00001771,779,vit_base_patch16_224.augreg_in1k,,0,1,1
+ILSVRC2012_val_00001831,605,resnet50.a1_in1k,,1,1,1
+ILSVRC2012_val_00001868,538,resnet50.a1_in1k,,1,1,1
+ILSVRC2012_val_00001898,251,resnet50.a1_in1k,,0,1,1
+ILSVRC2012_val_00001898,251,vit_base_patch16_224.augreg_in1k,16,0,1,1
+ILSVRC2012_val_00002122,847,resnet50.a1_in1k,1 2 4 8,1,1,1
+ILSVRC2012_val_00002156,781,resnet50.a1_in1k,,1,1,1
+ILSVRC2012_val_00002156,781,vit_base_patch16_224.augreg_in1k,,0,0,1
+ILSVRC2012_val_00002365,275,resnet50.a1_in1k,,1,1,1
+ILSVRC2012_val_00002400,881,resnet50.a1_in1k,1 2 4,1,1,1
+ILSVRC2012_val_00002419,629,resnet50.a1_in1k,,1,1,1
+ILSVRC2012_val_00002479,70,resnet50.a1_in1k,,1,1,1
+ILSVRC2012_val_00002605,925,resnet50.a1_in1k,1 2 4 8 16,1,1,1
+ILSVRC2012_val_00002640,291,resnet50.a1_in1k,,1,1,1
+ILSVRC2012_val_00002973,973,resnet50.a1_in1k,1 2 4 8 16,1,1,1
+ILSVRC2012_val_00003240,909,resnet50.a1_in1k,1 2 4 8 16,1,1,1
+ILSVRC2012_val_00003271,96,resnet50.a1_in1k,,1,1,1
+ILSVRC2012_val_00003364,99,resnet50.a1_in1k,,1,1,1
+ILSVRC2012_val_00003709,779,resnet50.a1_in1k,,1,1,1
+ILSVRC2012_val_00003709,779,vit_base_patch16_224.augreg_in1k,,0,1,1
+ILSVRC2012_val_00003788,291,resnet50.a1_in1k,,1,1,1
+ILSVRC2012_val_00003951,604,resnet50.a1_in1k,,1,1,1
+ILSVRC2012_val_00003999,275,resnet50.a1_in1k,,1,1,1
+ILSVRC2012_val_00004082,604,resnet50.a1_in1k,,1,1,1
+ILSVRC2012_val_00004082,604,vit_base_patch16_224.augreg_in1k,,1,1,1
+ILSVRC2012_val_00004146,70,resnet50.a1_in1k,2 4 8 16,1,1,1
+ILSVRC2012_val_00004226,99,resnet50.a1_in1k,,1,1,1
+ILSVRC2012_val_00004310,51,resnet50.a1_in1k,,1,1,1
+ILSVRC2012_val_00004371,440,resnet50.a1_in1k,1 2 4 8 16,1,1,1
+ILSVRC2012_val_00004416,758,resnet50.a1_in1k,,1,1,1
+ILSVRC2012_val_00004657,214,resnet50.a1_in1k,8,1,1,1
+ILSVRC2012_val_00004657,214,vit_base_patch16_224.augreg_in1k,2 4 8 16,1,1,1
+ILSVRC2012_val_00004923,111,resnet50.a1_in1k,,0,1,1
+ILSVRC2012_val_00004971,507,resnet50.a1_in1k,,1,1,1
+ILSVRC2012_val_00005434,533,resnet50.a1_in1k,1 2 4 8 16,1,1,1
+ILSVRC2012_val_00005697,207,resnet50.a1_in1k,,1,1,1
+ILSVRC2012_val_00005901,96,resnet50.a1_in1k,,1,1,1
+ILSVRC2012_val_00005906,507,resnet50.a1_in1k,,1,1,1
+ILSVRC2012_val_00006025,800,resnet50.a1_in1k,,1,1,1
+ILSVRC2012_val_00006025,800,vit_base_patch16_224.augreg_in1k,,1,1,1
+ILSVRC2012_val_00006242,244,resnet50.a1_in1k,,1,1,1
+ILSVRC2012_val_00006460,96,resnet50.a1_in1k,,1,1,1
+ILSVRC2012_val_00006460,96,vit_base_patch16_224.augreg_in1k,,1,1,1
+ILSVRC2012_val_00006662,854,resnet50.a1_in1k,,1,1,1
+ILSVRC2012_val_00007598,533,resnet50.a1_in1k,,1,1,1
+ILSVRC2012_val_00007637,476,resnet50.a1_in1k,,1,1,1
+ILSVRC2012_val_00008519,815,resnet50.a1_in1k,1 2 4,1,1,1

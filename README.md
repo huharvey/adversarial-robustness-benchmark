@@ -55,6 +55,23 @@ ResNet-50 和 ViT-Base/16 在同一批 10 张调试图上完成四种方法、�
 
 阶段 3 已在冻结样本上完成正式评估。两种模型分别使用 FGSM、PGD 评估 200 张正式测试图，使用 CW、AutoAttack 评估同一批 50 张固定子集，覆盖七档预算。共 56 个组合、7,000 条逐图记录。 [运行记录与正式结果](docs/experiment_log.md#2026-12-12--阶段-3-冻结样本正式评估)
 
+## 阶段 4 · 扰动与失败案例
+
+[四组图与失败案例分析](docs/stage4_failure_analysis.md)对照两模型的干净输入、FGSM 扰动图、亮度差热力图和七档真类分数差。[56 条复现记录](results/tables/stage4_cases.csv)保留原始预测供核对。[最大预算失败清单](results/tables/stage4_failures.csv)取自阶段 3 全部 200 张正式测试图。
+
+复现使用阶段 1 缓存的原图与两套权重、仓库内的冻结索引和阶段 3 正式结果。先在 Linux 或 WSL2 的 Python 环境中准备 CPU 版 torch、torchvision、timm、Pillow、NumPy、Matplotlib 和 PyYAML。激活该环境后，在仓库根目录执行下列命令。实验进程使用独立网络命名空间，运行前确认仅有关闭的回环接口且无路由。
+
+```bash
+python -m experiments.04_visualization --check
+unshare -Urn env HF_HUB_OFFLINE=1 MPLBACKEND=Agg bash -ec '
+  ip -br link
+  ip route
+  python -m experiments.04_visualization
+'
+```
+
+脚本按阶段 3 的结果选图，用本地 CPU 重新计算 FGSM 和分类分数，输出到 `results/figures/` 和 `results/tables/`。图中星号表示本次预测与原始 GPU 记录不同。[环境、复核及运行日志](docs/experiment_log.md#2026-12-12--阶段-4-扰动可视化与失败分析)
+
 ## 实验入口
 
 | 模块 | 阶段 |

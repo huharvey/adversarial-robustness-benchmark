@@ -1,0 +1,31 @@
++ date -Iseconds
+2026-12-12T22:29:04+09:00
++ uname -sr
+Linux 6.6.87.2-microsoft-standard-WSL2
++ ip -br link
+lo               DOWN           00:00:00:00:00:00 <LOOPBACK>
++ ip route
++ python -V
+Python 3.12.3
++ python -m pip list
++ grep -E '^(torch|torchvision|pillow|timm|numpy|matplotlib) '
+matplotlib        3.11.2
+numpy             2.5.5
+pillow            13.0.0
+timm              1.0.32
+torch             2.6.0+cpu
+torchvision       0.21.0+cpu
++ python -u -m experiments.04_visualization
+FGSM at 32/255 (CNN success, ViT success): {(True, True): 140, (False, False): 15, (True, False): 3, (False, True): 42}
+Top-1 mismatch resnet50.a1_in1k ILSVRC2012_val_00000374 k=4: CPU 546, Stage 3 819
+Top-1 mismatch resnet50.a1_in1k ILSVRC2012_val_00000019 k=16: CPU 492, Stage 3 588
+resnet50.a1_in1k: Top-1 matches 26/28, Linf OK
+vit_base_patch16_224.augreg_in1k: Top-1 matches 28/28, Linf OK
+Saved 4 figures, 56 replay rows and 75 failures
++ sha256sum results/tables/stage4_cases.csv results/tables/stage4_failures.csv results/figures/fgsm_ILSVRC2012_val_00000019.png results/figures/fgsm_ILSVRC2012_val_00000166.png results/figures/fgsm_ILSVRC2012_val_00000284.png results/figures/fgsm_ILSVRC2012_val_00000374.png
+fcc02c78b39688637f8331edb72873dec26f1ea15c902528d0a66c1753baa853  results/tables/stage4_cases.csv
+7abb2a26bdfca91b35569763b0ac5751f956c3c776eacebfb3e782c356b3e714  results/tables/stage4_failures.csv
+9e4b142beb03e2971196cb4854679dceb9b29b7923eb327964bdcb51df8a1511  results/figures/fgsm_ILSVRC2012_val_00000019.png
+4ae9d02036ab8f3a3884cffd4e8b550bc086ab76822b3555f63812e4e7355c31  results/figures/fgsm_ILSVRC2012_val_00000166.png
+1edde661036a4c5f8467137d617620ff2b9fd29899a8f69dcf7c2b238d1512e3  results/figures/fgsm_ILSVRC2012_val_00000284.png
+02fdf077f3ad0ef3892ce45964490d9f5a56fc7f7145f360e1840bad1ac29ca9  results/figures/fgsm_ILSVRC2012_val_00000374.png
