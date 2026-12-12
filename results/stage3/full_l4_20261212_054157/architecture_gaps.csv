@@ -1,0 +1,5 @@
+attack,num_samples,num_positive_budgets,mean_absolute_gap_pp,max_absolute_gap_pp,budgets_at_max_gap_255,min_absolute_gap_pp,budgets_at_min_gap_255
+fgsm,50,6,13.0,20.0,"4, 16",0.0,1
+pgd,50,6,2.0,10.0,1,0.0,"4, 8, 16, 32"
+autoattack,50,6,1.0,6.0,1,0.0,"2, 4, 8, 16, 32"
+cw,50,6,0.3333333333333333,2.0,2,0.0,"1, 4, 8, 16, 32"

@@ -8,7 +8,18 @@ data/weights/
 
 # Raw white-box runs, including per-sample results and logs.
 /results/stage2/
-/results/stage3/
+
+# Keep local Stage 3 runs private except for the published experiment files.
+/results/stage3/*
+!/results/stage3/full_l4_20261212_054157/
+/results/stage3/full_l4_20261212_054157/*
+!/results/stage3/full_l4_20261212_054157/per_sample_results.csv
+!/results/stage3/full_l4_20261212_054157/attack_summary.csv
+!/results/stage3/full_l4_20261212_054157/architecture_comparison.csv
+!/results/stage3/full_l4_20261212_054157/architecture_gaps.csv
+!/results/stage3/full_l4_20261212_054157/architecture_comparison.png
+!/results/stage3/full_l4_20261212_054157/run_config.json
+!/results/stage3/full_l4_20261212_054157/cw_search_vit_base_patch16_224.augreg_in1k.csv
 
 # Local Colab smoke-test launcher.
 /experiments/run_stage3_colab.py

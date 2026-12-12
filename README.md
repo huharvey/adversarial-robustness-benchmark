@@ -53,7 +53,7 @@ python -m venv .venv
 
 ResNet-50 和 ViT-Base/16 在同一批 10 张调试图上完成四种方法、六个扰动档的预实验，共 48 组。汇总包含攻击成功率、实测扰动和预算检查。 [汇总 CSV](results/tables/whitebox_preliminary.csv) · [对比曲线](results/figures/whitebox_preliminary_asr.png) · [预实验口径](docs/experiment_log.md#2026-12-10--阶段-2-云端白盒预实验)
 
-阶段 3 已在冻结样本上完成正式评估。两种模型分别使用 FGSM、PGD 评估 200 张正式测试图，使用 CW、AutoAttack 评估同一批 50 张固定子集，覆盖七档预算。共 56 个组合、7,000 条逐图记录。 [运行记录与本地结果](docs/experiment_log.md#2026-12-12--阶段-3-冻结样本正式评估)
+阶段 3 已在冻结样本上完成正式评估。两种模型分别使用 FGSM、PGD 评估 200 张正式测试图，使用 CW、AutoAttack 评估同一批 50 张固定子集，覆盖七档预算。共 56 个组合、7,000 条逐图记录。 [运行记录与正式结果](docs/experiment_log.md#2026-12-12--阶段-3-冻结样本正式评估)
 
 ## 实验入口
 
