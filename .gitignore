@@ -8,6 +8,10 @@ data/weights/
 
 # Raw white-box runs, including per-sample results and logs.
 /results/stage2/
+/results/stage3/
+
+# Local Colab smoke-test launcher.
+/experiments/run_stage3_colab.py
 
 # Local GPU environment check output.
 /logs/cloud_gpu_check.log

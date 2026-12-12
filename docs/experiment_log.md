@@ -50,7 +50,19 @@
 
 2026-12-11，两个模型沿用同一批 10 张调试图重跑 CW。新版阈值统计已替换汇总中的 12 条旧投影结果。两模型在 `1/255` 均无成功样本，在 `2/255` 分别成功 8/10 和 4/10，从 `4/255` 起均为 10/10。共享搜索耗时记在首个非零预算，其余档位复用同一批候选。 [CW 评估口径](protocol.md#cw-与-autoattack-的报告口径)
 
-正式架构对比待按实验协议使用冻结样本运行。FGSM、PGD 使用 200 张正式测试图，CW、AutoAttack 可使用 50 张固定子集。正式评估还需覆盖协议中的 `32/255` 档。 [实验协议](protocol.md)
+阶段 3 在冻结样本上完成了正式评估，覆盖本节预实验之外的 `32/255` 档。 [正式运行与核验](#2026-12-12--阶段-3-冻结样本正式评估)
+
+## 2026-12-12 · 阶段 3 冻结样本正式评估
+
+| 字段 | 记录 |
+| --- | --- |
+| 运行与环境 | 本地运行编号 `full_l4_20261212_054157`。通过终端在 Colab NVIDIA L4 上执行，Python `3.13.18`、PyTorch `2.14.1+cu130`、CUDA `13.0`、timm `1.0.32`、ART `1.20.1`，评估批大小为 8。[运行清单](../results/stage3/full_l4_20261212_054157/run_config.json) |
+| 模型与样本 | ResNet-50（`resnet50.a1_in1k`）和 ViT-Base/16（`vit_base_patch16_224.augreg_in1k`）沿用各自的冻结权重和预处理。FGSM、PGD 使用[正式测试集](../data/test_index.csv)的全部 200 张图，CW、AutoAttack 使用同一份[固定子集](../data/slow_attack_index.csv)的全部 50 张图。两份索引的 SHA-256 与阶段 1 记录一致。 |
+| 扰动扫描 | 像素空间使用 L∞，预算为 `k/255`，其中 `k ∈ {0, 1, 2, 4, 8, 16, 32}`。PGD 为 40 步。CW 使用 ART 原生 L∞ 搜索，最多 100 次迭代，置信度为 0，各预算共用同一批搜索候选。AutoAttack 使用 `standard` 组合。[实验协议](protocol.md#扰动预算与对比口径) |
+| 断点续跑 | 第一次连接中断后复用已回传的 14 个组合，重新计算尚未写出断点的 ResNet-50 CW。后续 Colab 会话回收时，本地已有 42 个组合，重新分配 L4 后从 ViT CW 续跑。最终回传 44 个断点，合计 56 个评估组合。两种模型各自的 CW 断点都覆盖七档预算。[续跑与回传日志](../results/stage3/full_l4_20261212_054157/terminal.log) |
+| 逐图与汇总核验 | 复核 7,000 条逐图记录。FGSM、PGD 各 2,800 条，CW、AutoAttack 各 700 条。逐组核对冻结样本 ID 和标签，并复算攻击成功率、L∞ 均值与最大值、L2 均值，与 56 组汇总一致。零预算的攻击成功率和扰动均为 0，各组实测 L∞ 均在预算及 `1e-6` 数值容差内。用 ViT 的原始 CW 候选表复核了各档的成功判据。 |
+| 本地成果 | [逐图 CSV](../results/stage3/full_l4_20261212_054157/per_sample_results.csv)、[攻击汇总](../results/stage3/full_l4_20261212_054157/attack_summary.csv)、[架构对比表](../results/stage3/full_l4_20261212_054157/architecture_comparison.csv)、[方法差距汇总](../results/stage3/full_l4_20261212_054157/architecture_gaps.csv)、[对比图](../results/stage3/full_l4_20261212_054157/architecture_comparison.png)。跨方法比较使用共同覆盖的 50 张图。原始运行目录由 Git 忽略，文件链接对应本地副本。 |
+| CW 中间产物 | 两种模型的预算内逐图结果和断点均已回传。原始候选 CSV 仅保留了 [ViT 的版本](../results/stage3/full_l4_20261212_054157/cw_search_vit_base_patch16_224.augreg_in1k.csv)，两种模型的候选张量 `.pt` 均未回传。 |
 
 ## 单次实验记录
 

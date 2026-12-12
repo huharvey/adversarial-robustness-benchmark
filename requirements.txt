@@ -1,6 +1,7 @@
 # -*- coding: utf-8 -*-
 # 骨架与配置检查
 PyYAML
+filelock
 
 # 模型、数据与绘图
 torch
